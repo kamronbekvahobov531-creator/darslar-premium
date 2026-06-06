@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Security Course - Day 1 | DARKroot Academy</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --primary: #00ff41;
+            --primary-dark: #008f11;
+            --bg-dark: #0a0a0a;
+            --bg-card: rgba(20, 20, 20, 0.8);
+            --text-white: #e0e0e0;
+            --glass: rgba(255, 255, 255, 0.05);
+            --neon-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .logo, .terminal-title, .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+        }
+
+        .scanner span {
+            color: var(--primary);
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            border-right: 3px solid var(--primary);
+            animation: blink 0.5s infinite alternate;
+        }
+
+        @keyframes blink { 50% { border-color: transparent } }
+
+        /* Matrix Background */
+        #matrix {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: -1;
+            opacity: 0.2;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 20px 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--glass);
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .logo span { color: var(--primary); }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li a {
+            color: var(--text-white);
+            text-decoration: none;
+            margin-left: 30px;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-links li a:hover { color: var(--primary); }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 100px;
+            text-align: center;
+        }
+
+        .glitch {
+            font-size: clamp(2rem, 8vw, 4rem);
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 40px;
+        }
+
+        /* Terminal Window */
+        .terminal-window {
+            background: #111;
+            border-radius: 10px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            text-align: left;
+            max-width: 700px;
+            margin: 0 auto 50px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        .terminal-header {
+            background: #222;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .dot { width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+        .red { background: #ff5f56; }
+        .yellow { background: #ffbd2e; }
+        .green { background: #27c93f; }
+        .terminal-title { font-size: 12px; color: #888; margin-left: 10px; }
+
+        .terminal-body {
+            padding: 25px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--primary);
+            min-height: 180px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Neon Button */
+        .btn-neon {
+            position: relative;
+            display: inline-block;
+            padding: 18px 40px;
+            color: var(--primary);
+            text-decoration: none;
+            text-transform: uppercase;
+            transition: 0.5s;
+            letter-spacing: 4px;
+            border: 1px solid var(--primary);
+            font-weight: bold;
+            font-family: 'JetBrains Mono';
+        }
+
+        .btn-neon:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 10px var(--primary), 0 0 40px var(--primary);
+        }
+
+        /* Sections General */
+        section { padding: 120px 0; }
+        .bg-darker { background: #050505; }
+        
+        .section-title {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 80px;
+            text-transform: uppercase;
+        }
+
+        .section-title span { color: var(--primary); }
+
+        /* Grid layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        /* Cards Style */
+        .card {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--glass);
+            transition: 0.4s;
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.1);
+        }
+
+        .icon-box {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 25px;
+        }
+
+        /* Hacker Types Color Coding */
+        .white-hat { border-left: 5px solid #fff; }
+        .black-hat { border-left: 5px solid #ff0000; }
+        .grey-hat { border-left: 5px solid #888; }
+
+        /* Internet Flow Animation */
+        .internet-flow {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 50px;
+        }
+
+        .flow-item { text-align: center; max-width: 200px; }
+        .flow-arrow { font-size: 2rem; color: var(--primary); animation: slideRight 2s infinite; }
+
+        @keyframes slideRight {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(10px); }
+        }
+
+        /* Password Security */
+        .pw-checker-wrapper {
+            background: var(--glass);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        #pw-input {
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            border: 1px solid #333;
+            color: var(--primary);
+            font-family: 'JetBrains Mono';
+            font-size: 1.1rem;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .strength-bar-container {
+            height: 8px;
+            background: #222;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        #strength-bar { height: 100%; width: 0; transition: 0.5s; }
+
+        /* Quiz */
+        .quiz-card {
+            background: #111;
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid #222;
+        }
+
+        .btn-choice {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: transparent;
+            border: 1px solid #333;
+            color: #fff;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.3s;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .btn-choice:hover {
+            border-color: var(--primary);
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        /* Roadmap Timeline */
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%; width: 2px; height: 100%;
+            background: var(--glass);
+        }
+
+        .timeline-item {
+            margin-bottom: 50px;
+            position: relative;
+            width: 50%;
+            padding: 20px 40px;
+        }
+
+        .timeline-item:nth-child(odd) { left: 0; text-align: right; }
+        .timeline-item:nth-child(even) { left: 50%; text-align: left; }
+
+        .timeline-dot {
+            position: absolute;
+            width: 16px; height: 16px;
+            background: var(--primary);
+            border-radius: 50%;
+            top: 30px;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .timeline-item:nth-child(odd) .timeline-dot { right: -8px; }
+        .timeline-item:nth-child(even) .timeline-dot { left: -8px; }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Footer */
+        footer {
+            padding: 80px 0 30px;
+            border-top: 1px solid var(--glass);
+            background: #000;
+        }
+
+        .social-icons a {
+            color: #fff;
+            font-size: 1.5rem;
+            margin: 0 15px;
+            transition: 0.3s;
+        }
+
+        .social-icons a:hover { color: var(--primary); }
+
+        .hide { display: none; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .timeline::before { left: 20px; }
+            .timeline-item { width: 100%; left: 0 !important; text-align: left !important; padding-left: 50px; }
+            .timeline-dot { left: 12px !important; }
+        }
+    </style>
+</head>
+<body>
+<script>
+(function () {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    function scrollTopHard() {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+    }
+    scrollTopHard();
+    document.addEventListener('DOMContentLoaded', scrollTopHard);
+    window.addEventListener('load', scrollTopHard);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) scrollTopHard(); });
+})();
+</script>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="scanner">
+            <span>> SYSTEM_INITIALIZING...</span>
+        </div>
+    </div>
+
+    <!-- Matrix Rain Canvas -->
+    <canvas id="matrix"></canvas>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="logo">DARK<span>root</span> Academy</a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">CyberSec</a></li>
+                <li><a href="#hackers">Hackers</a></li>
+                <li><a href="#internet">Internet</a></li>
+                <li><a href="#quiz">Quiz</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <h1 class="glitch">Cyber Security Day 1</h1>
+            <p class="subtitle">Kiberxavfsizlik olamiga professional kirish. 0 dan boshlang.</p>
+            
+            <div class="terminal-window">
+                <div class="terminal-header">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                    <span class="terminal-title">guest@darkroot: ~</span>
+                </div>
+                <div class="terminal-body" id="terminal-text">
+                    <!-- Text generated by JS -->
+                </div>
+            </div>
+
+            <a href="#about" class="btn-neon">DARSNI BOSHLASH</a>
+        </div>
+    </section>
+
+    <!-- Section 1: Cyber Security Nima? -->
+    <section id="about" class="reveal">
+        <div class="container">
+            <h2 class="section-title"><span>01.</span> Cyber Security Nima?</h2>
+            <div class="grid-2">
+                <div>
+                    <p style="font-size: 1.1rem; line-height: 1.8; color: #ccc;">
+                        Kiberxavfsizlik — bu kompyuterlar, serverlar, mobil qurilmalar va ma'lumotlarni zararli hujumlardan himoya qilish amaliyotidir. <br><br>
+                        Tasavvur qiling, sizning uyingiz — bu kompyuteringiz. Kiberxavfsizlik esa nafaqat eshikdagi qulf, balki signalizatsiya, kuzatuv kamerasi va qo'riqchidir.
+                    </p>
+                </div>
+                <div class="card">
+                    <div class="icon-box"><i class="fas fa-user-secret"></i></div>
+                    <h3>Nega bu muhim?</h3>
+                    <p>Sizning rasmlaringiz, parollaringiz va bank kartalaringiz har soniyada kiber-jinoyatchilar nishonida bo'lishi mumkin.</p>
+                </div>
+            </div>
+
+            <div class="grid-3" style="margin-top: 50px;">
+                <div class="card">
+                    <i class="fas fa-virus-slash icon-box"></i>
+                    <h4>Viruslar</h4>
+                    <p>Qurilmangizni ishdan chiqaruvchi va ma'lumot o'g'irlovchi dasturlar.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-phishing icon-box"></i>
+                    <h4>Phishing</h4>
+                    <p>Soxta saytlar orqali parollarni aldab olish usuli.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-wifi icon-box"></i>
+                    <h4>Ochiq WiFi</h4>
+                    <p>Kafe va bog'lardagi bepul WiFi orqali ma'lumotlaringiz oson o'g'irlanadi.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Hacker Turlari -->
+    <section id="hackers" class="reveal bg-darker">
+        <div class="container">
+            <h2 class="section-title"><span>02.</span> Hackerlar Turlari</h2>
+            <div class="grid-3">
+                <div class="card white-hat">
+                    <i class="fas fa-user-shield icon-box" style="color: #fff;"></i>
+                    <h3>White Hat</h3>
+                    <p><strong>"Yaxshi" hackerlar.</strong> Ular kompaniyalarga xavfsizlikni kuchaytirishda yordam beradi. Ular qonuniy ishlaydi.</p>
+                </div>
+                <div class="card black-hat">
+                    <i class="fas fa-user-ninja icon-box" style="color: #ff0000;"></i>
+                    <h3>Black Hat</h3>
+                    <p><strong>Kiber-jinoyatchilar.</strong> Maqsadi — zarar yetkazish, pul o'g'irlash yoki ma'lumotlarni buzish.</p>
+                </div>
+                <div class="card grey-hat">
+                    <i class="fas fa-user-tie icon-box" style="color: #888;"></i>
+                    <h3>Grey Hat</h3>
+                    <p><strong>O'rtaliq.</strong> Ruxsatsiz buzib kirishi mumkin, lekin maqsadi yomon emas. Odatda xatoni topib, pul so'rashadi.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Internet -->
+    <section id="internet" class="reveal">
+        <div class="container">
+            <h2 class="section-title"><span>03.</span> Internet Qanday Ishlaydi?</h2>
+            <div class="internet-flow">
+                <div class="flow-item">
+                    <i class="fas fa-laptop icon-box"></i>
+                    <h4>Siz (Client)</h4>
+                    <p>Browserda sayt nomini yozasiz.</p>
+                </div>
+                <i class="fas fa-chevron-right flow-arrow"></i>
+                <div class="flow-item">
+                    <i class="fas fa-search-location icon-box"></i>
+                    <h4>DNS</h4>
+                    <p>Nomni IP manzilga (1.1.1.1) aylantiradi.</p>
+                </div>
+                <i class="fas fa-chevron-right flow-arrow"></i>
+                <div class="flow-item">
+                    <i class="fas fa-server icon-box"></i>
+                    <h4>Server</h4>
+                    <p>Sizga kerakli ma'lumotni yuboradi.</p>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 60px;">
+                <h4 class="code-font">> HTTPS nima?</h4>
+                <p>Bu xuddi maxfiy tilda gaplashishdek gap. Siz va sayt o'rtasidagi ma'lumotlarni hech kim o'qiy olmaydigan qilib shifrlaydi.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Password Security -->
+    <section id="passwords" class="reveal bg-darker">
+        <div class="container">
+            <h2 class="section-title"><span>04.</span> Parol Xavfsizligi</h2>
+            <div class="pw-checker-wrapper">
+                <h3 style="margin-bottom: 20px;">Parolingizni test qiling:</h3>
+                <input type="password" id="pw-input" placeholder="Parol kiriting...">
+                <div class="strength-bar-container">
+                    <div id="strength-bar"></div>
+                </div>
+                <p id="strength-text" class="code-font">Status: <span>Kutmoqda...</span></p>
+                
+                <div style="margin-top: 30px; font-size: 0.9rem; color: #888;">
+                    <p><i class="fas fa-check-circle" style="color: var(--primary);"></i> Kamida 12 ta belgi ishlating.</p>
+                    <p><i class="fas fa-check-circle" style="color: var(--primary);"></i> Katta harf, son va belgi (#, $, !) qo'shing.</p>
+                    <p><i class="fas fa-check-circle" style="color: var(--primary);"></i> Har doim 2FA (2 bosqichli himoya) ni yoqing.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 6: Quiz -->
+    <section id="quiz" class="reveal">
+        <div class="container">
+            <h2 class="section-title"><span>05.</span> Bilimingizni Sinang</h2>
+            <div class="quiz-card" id="quiz-container">
+                <div id="question-box">
+                    <h3 id="question" style="margin-bottom: 25px;">Savol yuklanmoqda...</h3>
+                    <div id="answer-buttons">
+                        <!-- Buttons via JS -->
+                    </div>
+                </div>
+                <div id="result-box" class="hide">
+                    <h2 style="color: var(--primary);">Natija: <span id="score">0</span>/3</h2>
+                    <p id="result-comment" style="margin: 20px 0;"></p>
+                    <button class="btn-neon" onclick="location.reload()">Qaytadan boshlash</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 8: Roadmap -->
+    <section id="roadmap" class="reveal bg-darker">
+        <div class="container">
+            <h2 class="section-title">Kelajakdagi Yo'l</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <h4>Day 1: Asoslar</h4>
+                    <p>Cybersecurity nima ekanligini tushunish.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <h4>Day 2: Linux Terminal</h4>
+                    <p>Hackerlarning asosiy ish quroli.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <h4>Day 3: Networking</h4>
+                    <p>Tarmoqlar va protokollar bilan ishlash.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <h4>Day 4: Python Scripting</h4>
+                    <p>Avtomatlashtirish va kodlash.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <h4>Day 5: Web Attack</h4>
+                    <p>Web saytlardagi xatoliklarni topish.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container" style="text-align: center;">
+            <div class="logo" style="margin-bottom: 30px; display: block;">DARK<span>root</span> Academy</div>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-telegram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+            <p style="margin-top: 40px; color: #444; font-size: 0.8rem;">
+                &copy; 2026 DARKroot Academy. Barcha bilimlar faqat ta'lim maqsadida berilgan.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        /* --- JAVASCRIPT LOGIC --- */
+
+        // 1. Loader Logic
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 800);
+                startTerminal();
+            }, 1500);
+        });
+
+        // 2. Matrix Rain
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$#@%&*";
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#00ff41";
+            ctx.font = fontSize + "px 'JetBrains Mono'";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 50);
+
+        // 3. Terminal Animation
+        const termText = document.getElementById('terminal-text');
+        const commands = [
+            "> Initializing darkroot_core...",
+            "> Connection established via proxy: 127.0.0.1",
+            "> Loading Day 1: Cyber Security Basics...",
+            "> System Check: [OK]",
+            "> Security Level: High",
+            "> Ready to teach. Welcome student."
+        ];
+
+        let line = 0;
+        function startTerminal() {
+            if (line < commands.length) {
+                termText.innerHTML += commands[line] + "<br>";
+                line++;
+                setTimeout(startTerminal, 800);
+            }
+        }
+
+        // 4. Reveal on Scroll
+        window.addEventListener('scroll', () => {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(r => {
+                const top = r.getBoundingClientRect().top;
+                if (top < window.innerHeight - 100) r.classList.add('active');
+            });
+        });
+
+        // 5. Password Checker
+        const pwInput = document.getElementById('pw-input');
+        const strengthBar = document.getElementById('strength-bar');
+        const strengthText = document.querySelector('#strength-text span');
+
+        pwInput.addEventListener('input', () => {
+            const val = pwInput.value;
+            let strength = 0;
+            if (val.length >= 8) strength += 25;
+            if (val.match(/[A-Z]/)) strength += 25;
+            if (val.match(/[0-9]/)) strength += 25;
+            if (val.match(/[^A-Za-z0-9]/)) strength += 25;
+
+            strengthBar.style.width = strength + "%";
+            if (strength <= 25) { strengthBar.style.background = "red"; strengthText.innerText = "Juda zaif"; }
+            else if (strength <= 50) { strengthBar.style.background = "orange"; strengthText.innerText = "Zaif"; }
+            else if (strength <= 75) { strengthBar.style.background = "yellow"; strengthText.innerText = "Yaxshi"; }
+            else { strengthBar.style.background = "var(--primary)"; strengthText.innerText = "MUKAMMAL!"; }
+        });
+
+        // 6. Quiz Logic
+        const quizData = [
+            { q: "Hackerlar uchun 'Yaxshi' rang qaysi?", a: ["White Hat", "Black Hat", "Red Hat"], c: 0 },
+            { q: "Sayt xavfsiz ekanligini qanday bilasiz?", a: ["HTTP bo'lsa", "Faqat nomi bo'lsa", "HTTPS bo'lsa"], c: 2 },
+            { q: "Qaysi parol eng kuchli?", a: ["123456", "Parol123", "P@ssw0rd!2024"], c: 2 }
+        ];
+
+        let currentQuiz = 0;
+        let score = 0;
+
+        function loadQuiz() {
+            const q = quizData[currentQuiz];
+            document.getElementById('question').innerText = q.q;
+            const btnContainer = document.getElementById('answer-buttons');
+            btnContainer.innerHTML = "";
+            q.a.forEach((ans, i) => {
+                const btn = document.createElement('button');
+                btn.innerText = ans;
+                btn.className = "btn-choice";
+                btn.onclick = () => checkQuiz(i);
+                btnContainer.appendChild(btn);
+            });
+        }
+
+        function checkQuiz(i) {
+            if (i === quizData[currentQuiz].c) score++;
+            currentQuiz++;
+            if (currentQuiz < quizData.length) loadQuiz();
+            else showResult();
+        }
+
+        function showResult() {
+            document.getElementById('question-box').classList.add('hide');
+            document.getElementById('result-box').classList.remove('hide');
+            document.getElementById('score').innerText = score;
+            const comment = document.getElementById('result-comment');
+            if (score === 3) comment.innerText = "Ajoyib! Siz Day 1 ni to'liq o'zlashtirdingiz!";
+            else comment.innerText = "Yaxshi, lekin ba'zi mavzularni qayta o'qib chiqing.";
+        }
+
+        loadQuiz();
+    </script>
+</body>
+</html>

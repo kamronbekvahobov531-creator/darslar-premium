@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARKroot Academy | Day 5 - Web Security Basics</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* CSS STYLE - PREMIUM CYBERPUNK UI */
+        :root {
+            --primary: #00ff41;
+            --primary-glow: rgba(0, 255, 65, 0.4);
+            --bg-dark: #050505;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --border: rgba(0, 255, 65, 0.2);
+            --text: #e0e0e0;
+            --red: #ff3e3e;
+            --yellow: #ffbd2e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        code, pre, .terminal-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--primary);
+        }
+
+        /* Matrix Background */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.15;
+        }
+
+        /* Navbar */
+        nav {
+            position: sticky;
+            top: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 2px;
+        }
+
+        .logo span { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+        .nav-links { display: flex; list-style: none; gap: 20px; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* Hero Section */
+        .hero {
+            height: 95vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .hero-content { max-width: 900px; z-index: 2; }
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .glitch { position: relative; color: #fff; }
+        .glitch::before {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            left: 2px; text-shadow: -2px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            100% { clip: rect(70px, 9999px, 20px, 0); }
+        }
+
+        .hero p { font-size: 1.2rem; margin-bottom: 35px; opacity: 0.8; }
+
+        .btn {
+            padding: 14px 35px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: 0.4s;
+            cursor: pointer;
+            border: none;
+            display: inline-block;
+        }
+
+        .primary-btn { background: var(--primary); color: #000; box-shadow: 0 0 20px var(--primary-glow); }
+        .primary-btn:hover { background: #fff; transform: translateY(-3px); box-shadow: 0 0 30px #fff; }
+
+        /* Section Global */
+        section { padding: 100px 0; max-width: 1200px; margin: 0 auto; padding-inline: 20px; }
+        .section-title { font-size: 2.5rem; margin-bottom: 50px; text-align: center; text-transform: uppercase; }
+        .section-title span { color: var(--primary); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            padding: 35px;
+            border-radius: 15px;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .glass-card:hover { transform: translateY(-10px); border-color: var(--primary); box-shadow: 0 10px 40px rgba(0, 255, 65, 0.1); }
+
+        .card-icon { font-size: 3rem; color: var(--primary); margin-bottom: 20px; }
+
+        /* Interactive Elements */
+        .visual-box {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 40px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .node {
+            padding: 20px;
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            text-align: center;
+            min-width: 150px;
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        .arrow { font-size: 2rem; color: var(--primary); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        /* Terminal Simulator */
+        .terminal-wrap {
+            background: #0d0d0d;
+            border: 1px solid #333;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            margin-top: 40px;
+        }
+        .term-header { background: #1a1a1a; padding: 10px 20px; display: flex; gap: 8px; align-items: center; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot-red { background: #ff5f56; } .dot-yellow { background: #ffbd2e; } .dot-green { background: #27c93f; }
+        .term-body { height: 350px; padding: 20px; overflow-y: auto; color: var(--primary); }
+        .term-input-line { display: flex; align-items: center; gap: 10px; background: #000; padding: 10px 20px; }
+        #term-input { background: transparent; border: none; color: #fff; outline: none; width: 100%; font-size: 1rem; }
+
+        /* Quiz Styles */
+        #quiz-container { max-width: 800px; margin: 0 auto; }
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: #fff;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .option-btn:hover { background: rgba(0, 255, 65, 0.1); border-color: var(--primary); }
+        .correct { background: rgba(39, 201, 63, 0.3) !important; border-color: #27c93f !important; }
+        .wrong { background: rgba(255, 95, 86, 0.3) !important; border-color: #ff5f56 !important; }
+
+        /* Roadmap Timeline */
+        .timeline { position: relative; max-width: 800px; margin: 0 auto; padding-left: 40px; }
+        .timeline::before { content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 100%; background: var(--border); }
+        .t-item { position: relative; margin-bottom: 50px; }
+        .t-item::after { content: ''; position: absolute; left: -46px; top: 0; width: 12px; height: 12px; background: var(--bg-dark); border: 2px solid var(--primary); border-radius: 50%; }
+        .t-item.active::after { background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+
+        /* Password Strength */
+        .pass-meter { height: 10px; background: #222; border-radius: 5px; margin-top: 10px; overflow: hidden; }
+        #meter-fill { height: 100%; width: 0%; transition: 0.5s; }
+
+        /* Footer */
+        footer { padding: 60px 0; border-top: 1px solid var(--border); text-align: center; }
+        .socials { display: flex; justify-content: center; gap: 25px; margin-bottom: 25px; }
+        .socials a { color: #fff; font-size: 1.5rem; transition: 0.3s; }
+        .socials a:hover { color: var(--primary); transform: scale(1.2); }
+
+        /* Animations */
+        .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s all ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+<script>
+(function () {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    function scrollTopHard() {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+    }
+    scrollTopHard();
+    document.addEventListener('DOMContentLoaded', scrollTopHard);
+    window.addEventListener('load', scrollTopHard);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) scrollTopHard(); });
+})();
+</script>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="terminal-font">> LOADING SYSTEM...</div>
+        <div style="width: 200px; height: 2px; background: #222; margin-top: 10px;">
+            <div id="loader-bar" style="width: 0%; height: 100%; background: var(--primary);"></div>
+        </div>
+    </div>
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="container">
+            <a href="#" class="logo">DARK<span>root</span> Academy</a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#basics">Web Basics</a></li>
+                <li><a href="#auth">Auth</a></li>
+                <li><a href="#vulns">Vulnerabilities</a></li>
+                <li><a href="#terminal">Lab</a></li>
+                <li><a href="#quiz">Quiz</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero" id="home">
+        <div class="hero-content">
+            <h1 class="glitch" data-text="CYBER SECURITY COURSE">CYBER SECURITY COURSE</h1>
+            <h1 style="color: var(--primary);">DAY 5</h1>
+            <h2 id="typing-text"></h2>
+            <p>Website qanday ishlashi, login tizimlari, kuki va sessiyalar hamda asosiy veb-xavflarni (SQLi, XSS) professional darajada o'rganamiz.</p>
+            <div class="hero-btns">
+                <a href="#basics" class="btn primary-btn">Darsni Boshlash</a>
+                <a href="#terminal" class="btn" style="border: 1px solid var(--primary); color: var(--primary); margin-left: 15px;">Simulyator</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Section 1: Web Basics -->
+    <section id="basics" class="reveal">
+        <h2 class="section-title">Website <span>Qanday Ishlaydi?</span></h2>
+        <div class="grid">
+            <div class="glass-card">
+                <div class="card-icon"><i class="fas fa-code"></i></div>
+                <h3>Frontend</h3>
+                <p>Browserda siz ko'rib turgan qism (HTML, CSS, JS). Bu "Client Side" (Mijoz tomoni) deb ataladi.</p>
+            </div>
+            <div class="glass-card">
+                <div class="card-icon"><i class="fas fa-server"></i></div>
+                <h3>Backend</h3>
+                <p>Serverda ishlaydigan mantiq va ma'lumotlar bazasi. Foydalanuvchi buni ko'ra olmaydi.</p>
+            </div>
+            <div class="glass-card">
+                <div class="card-icon"><i class="fas fa-exchange-alt"></i></div>
+                <h3>HTTP/HTTPS</h3>
+                <p>Browser va Server o'rtasidagi muloqot tili. HTTPS barcha ma'lumotlarni shifrlangan holda uzatadi.</p>
+            </div>
+        </div>
+
+        <div class="flow-container glass-card" style="margin-top: 50px;">
+            <div class="node">
+                <i class="fas fa-laptop"></i><br>BROWSER<br><small>(Client)</small>
+            </div>
+            <div class="arrow"><i class="fas fa-long-arrow-alt-right"></i><br><small style="font-size: 10px; color: #fff;">Request (So'rov)</small></div>
+            <div class="node" style="border-color: #fff;">
+                <i class="fas fa-network-wired"></i><br>INTERNET
+            </div>
+            <div class="arrow"><i class="fas fa-long-arrow-alt-right"></i><br><small style="font-size: 10px; color: #fff;">Logic / DB</small></div>
+            <div class="node" style="border-color: var(--primary);">
+                <i class="fas fa-server"></i><br>SERVER
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Authentication -->
+    <section id="auth" class="reveal">
+        <h2 class="section-title">Auth & <span>Identity</span></h2>
+        <div class="grid">
+            <div class="glass-card">
+                <h3>Cookies (Pechenyelar)</h3>
+                <p>Website siz haqingizda browserga yozib qo'yadigan kichik ma'lumot. Masalan: "Meni eslab qol".</p>
+                <div class="visual-box terminal-font">
+                    Set-Cookie: user_id=12345; Secure; HttpOnly
+                </div>
+            </div>
+            <div class="glass-card">
+                <h3>Sessions</h3>
+                <p>Siz saytda bo'lgan vaqtingizda serverda saqlanadigan ma'lumotlar to'plami. Browser yopilganda o'chishi mumkin.</p>
+            </div>
+            <div class="glass-card">
+                <h3>Authentication</h3>
+                <p>Bu sizning kimligingizni tekshirish (Login/Password). Authorization esa - sizga nimalarga ruxsat borligini belgilash.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Password Security -->
+    <section id="pass-sec" class="reveal">
+        <h2 class="section-title">Parol <span>Xavfsizligi</span></h2>
+        <div class="glass-card" style="max-width: 700px; margin: 0 auto;">
+            <h3>Interactive Password Checker</h3>
+            <p>Parolingiz qanchalik kuchli ekanligini tekshirib ko'ring:</p>
+            <input type="password" id="pass-checker-input" placeholder="Parol kiriting..." style="width: 100%; padding: 15px; margin-top: 15px; background: #000; border: 1px solid var(--border); color: #fff; outline: none; border-radius: 5px;">
+            <div class="pass-meter">
+                <div id="meter-fill"></div>
+            </div>
+            <p id="pass-status" style="margin-top: 10px; font-size: 0.9rem; color: var(--primary);"></p>
+            
+            <div style="margin-top: 30px; border-top: 1px solid #333; padding-top: 20px;">
+                <h4>Qoidalar:</h4>
+                <ul style="padding-left: 20px; font-size: 0.9rem;">
+                    <li>Kamida 12 ta belgi</li>
+                    <li>Katta va kichik harflar (A, a)</li>
+                    <li>Raqamlar (1, 2, 3)</li>
+                    <li>Maxsus belgilar (@, #, $)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Vulnerabilities -->
+    <section id="vulns" class="reveal">
+        <h2 class="section-title">Web <span>Vulnerabilities</span></h2>
+        <div class="grid">
+            <div class="glass-card" style="border-left: 4px solid var(--red);">
+                <div class="badge" style="background: var(--red); color: #fff; padding: 2px 10px; display: inline-block; font-size: 10px; border-radius: 3px; margin-bottom: 10px;">HIGH RISK</div>
+                <h3>SQL Injection (SQLi)</h3>
+                <p>Hujumchi saytning kirish maydonlari orqali ma'lumotlar bazasiga (Database) buyruq yuborishi. Bu bazani o'g'irlashga olib keladi.</p>
+                <div class="visual-box terminal-font" style="color: var(--red);">
+                    SELECT * FROM users WHERE user='admin' OR '1'='1';
+                </div>
+            </div>
+            <div class="glass-card" style="border-left: 4px solid var(--yellow);">
+                <div class="badge" style="background: var(--yellow); color: #000; padding: 2px 10px; display: inline-block; font-size: 10px; border-radius: 3px; margin-bottom: 10px;">MEDIUM RISK</div>
+                <h3>Cross-Site Scripting (XSS)</h3>
+                <p>Websitega zararli JavaScript kodini joylashtirish. Bu orqali boshqa foydalanuvchilarning Cookie-larini o'g'irlash mumkin.</p>
+                <div class="visual-box terminal-font" style="color: var(--yellow);">
+                    &lt;script&gt;alert(document.cookie)&lt;/script&gt;
+                </div>
+            </div>
+            <div class="glass-card" style="border-left: 4px solid var(--primary);">
+                <div class="badge" style="background: var(--primary); color: #000; padding: 2px 10px; display: inline-block; font-size: 10px; border-radius: 3px; margin-bottom: 10px;">SECURE</div>
+                <h3>Input Validation</h3>
+                <p>Xavfsizlikning oltin qoidasi: <b>"Hech qachon foydalanuvchi kiritgan ma'lumotga ishonma"</b>. Ma'lumotlarni doim tekshirish (filterlash) kerak.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Terminal Simulator -->
+    <section id="terminal" class="reveal">
+        <h2 class="section-title">Security <span>Terminal Lab</span></h2>
+        <p style="text-align: center; margin-bottom: 30px;">Quyidagi simulyatorda veb-tahlil buyruqlarini sinab ko'ring.</p>
+        <div class="terminal-wrap">
+            <div class="term-header">
+                <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+                <span style="font-size: 12px; margin-left: 10px; opacity: 0.5;">web-scanner-v1.0.exe</span>
+            </div>
+            <div id="term-body" class="term-body terminal-font">
+                <div>[SYSTEM] DARKroot Academy Web Security simulyatori yuklandi...</div>
+                <div>[SYSTEM] Yordam uchun 'help' deb yozing.</div><br>
+            </div>
+            <div class="term-input-line">
+                <span style="color: var(--primary);">root@darkroot:~#</span>
+                <input type="text" id="term-input" placeholder="...">
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 6: Quiz -->
+    <section id="quiz" class="reveal">
+        <h2 class="section-title">Bilimingizni <span>Sinang</span></h2>
+        <div id="quiz-container" class="glass-card">
+            <div id="quiz-header">
+                <h3 id="question-text">Savol yuklanmoqda...</h3>
+                <div style="width: 100%; height: 5px; background: #222; margin: 20px 0;">
+                    <div id="quiz-progress" style="width: 0%; height: 100%; background: var(--primary); transition: 0.3s;"></div>
+                </div>
+            </div>
+            <div id="options-list"></div>
+            <div id="quiz-footer" style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <span id="quiz-counter">Savol: 1/5</span>
+                <span id="quiz-score" style="color: var(--primary);">XP: 0</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 7: Roadmap -->
+    <section id="roadmap" class="reveal">
+        <h2 class="section-title">Course <span>Roadmap</span></h2>
+        <div class="timeline">
+            <div class="t-item">
+                <h4>Day 1: Basics</h4>
+                <p>Cyber Security dunyosiga kirish va terminologiya.</p>
+            </div>
+            <div class="t-item">
+                <h4>Day 2: Networking</h4>
+                <p>IP manzillar, TCP/UDP va tarmoq xavfsizligi.</p>
+            </div>
+            <div class="t-item">
+                <h4>Day 3: Linux</h4>
+                <p>Hackerlar operatsion tizimi bilan ishlash.</p>
+            </div>
+            <div class="t-item">
+                <h4>Day 4: Python</h4>
+                <p>Security scriptlarni yozish asoslari.</p>
+            </div>
+            <div class="t-item active">
+                <h4 style="color: var(--primary);">Day 5: Web Security</h4>
+                <p>Website xavfsizligi, SQLi va XSS tahlili.</p>
+            </div>
+            <div class="t-item">
+                <h4>Day 6: Exploitation</h4>
+                <p>Tizimlardagi zaifliklarni topish va foydalanish.</p>
+            </div>
+            <div class="t-item">
+                <h4>Day 7: Final CTF</h4>
+                <p>Haqiqiy sinov: Capture The Flag musobaqasi.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="socials">
+            <a href="#"><i class="fab fa-telegram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+        </div>
+        <p class="logo">DARK<span>root</span> Academy</p>
+        <p style="font-size: 0.8rem; opacity: 0.5; margin-top: 10px;">&copy; 2026. Barcha huquqlar himoyalangan. Faqat ta'lim maqsadida.</p>
+    </footer>
+
+    <script>
+        /* JAVASCRIPT - LOGIC & INTERACTIVE */
+
+        // 1. Matrix Background
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()*&^%";
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = Array.from({length: columns}).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#00ff41";
+            ctx.font = fontSize + "px monospace";
+            for(let i = 0; i < drops.length; i++) {
+                const text = letters.charAt(Math.floor(Math.random() * letters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 40);
+
+        // 2. Typing Effect
+        const typingElement = document.getElementById('typing-text');
+        const phrases = ["Web Security asoslarini o'rganamiz", "Website xavflarini tahlil qilamiz", "SQLi va XSS nimaligini bilib olamiz"];
+        let phraseIdx = 0;
+        let charIdx = 0;
+        let isDeleting = false;
+
+        function type() {
+            const currentPhrase = phrases[phraseIdx];
+            if(isDeleting) {
+                typingElement.textContent = currentPhrase.substring(0, charIdx - 1);
+                charIdx--;
+            } else {
+                typingElement.textContent = currentPhrase.substring(0, charIdx + 1);
+                charIdx++;
+            }
+
+            if(!isDeleting && charIdx === currentPhrase.length) {
+                setTimeout(() => isDeleting = true, 2000);
+            } else if(isDeleting && charIdx === 0) {
+                isDeleting = false;
+                phraseIdx = (phraseIdx + 1) % phrases.length;
+            }
+            setTimeout(type, isDeleting ? 50 : 100);
+        }
+        type();
+
+        // 3. Loader
+        let loadProgress = 0;
+        const loaderInterval = setInterval(() => {
+            loadProgress += Math.random() * 20;
+            document.getElementById('loader-bar').style.width = loadProgress + "%";
+            if(loadProgress >= 100) {
+                clearInterval(loaderInterval);
+                document.getElementById('loader').style.opacity = "0";
+                setTimeout(() => document.getElementById('loader').remove(), 500);
+            }
+        }, 150);
+
+        // 4. Scroll Reveal
+        function reveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(el => {
+                const windowHeight = window.innerHeight;
+                const revealTop = el.getBoundingClientRect().top;
+                if (revealTop < windowHeight - 100) el.classList.add('active');
+            });
+        }
+        window.addEventListener('scroll', reveal);
+        reveal();
+
+        // 5. Password Checker
+        const passInput = document.getElementById('pass-checker-input');
+        const meterFill = document.getElementById('meter-fill');
+        const passStatus = document.getElementById('pass-status');
+
+        passInput.addEventListener('input', () => {
+            const val = passInput.value;
+            let strength = 0;
+            if(val.length > 8) strength += 20;
+            if(/[A-Z]/.test(val)) strength += 20;
+            if(/[a-z]/.test(val)) strength += 20;
+            if(/[0-9]/.test(val)) strength += 20;
+            if(/[@#$%^&*]/.test(val)) strength += 20;
+
+            meterFill.style.width = strength + "%";
+            if(strength < 40) { meterFill.style.background = "#ff3e3e"; passStatus.innerText = "Xavfli"; }
+            else if(strength < 80) { meterFill.style.background = "#ffbd2e"; passStatus.innerText = "O'rtacha"; }
+            else { meterFill.style.background = "#00ff41"; passStatus.innerText = "Mukammal!"; }
+        });
+
+        // 6. Terminal Lab
+        const termBody = document.getElementById('term-body');
+        const termInput = document.getElementById('term-input');
+
+        termInput.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter') {
+                const cmd = termInput.value.trim().toLowerCase();
+                const line = document.createElement('div');
+                line.innerHTML = `<span style="color: #fff;">> ${termInput.value}</span>`;
+                termBody.appendChild(line);
+                
+                const response = document.createElement('div');
+                if(cmd === 'help') {
+                    response.innerHTML = "Mavjud buyruqlar: <br>- scan: Saytni zaifliklarga tekshirish<br>- https-check: SSL sertifikatni tekshirish<br>- whoami: Tizim ma'lumoti<br>- clear: Terminalni tozalash";
+                } else if(cmd === 'scan') {
+                    response.innerHTML = "<span style='color: #ffbd2e;'>[!] Skanerlash boshlandi...<br>[!] SQL Injection zaifligi topildi (login.php)<br>[!] XSS xavfi aniqlandi (search.php)</span>";
+                } else if(cmd === 'https-check') {
+                    response.innerHTML = "<span style='color: var(--primary);'>[+] SSL Sertifikat mavjud. Aloqa shifrlangan.</span>";
+                } else if(cmd === 'whoami') {
+                    response.innerText = "User: root | Role: Security Analyst | Location: Uzbekistan";
+                } else if(cmd === 'clear') {
+                    termBody.innerHTML = '';
+                    termInput.value = '';
+                    return;
+                } else {
+                    response.innerText = "Xato buyruq. Yordam uchun 'help' deb yozing.";
+                }
+                termBody.appendChild(response);
+                termBody.scrollTop = termBody.scrollHeight;
+                termInput.value = '';
+            }
+        });
+
+        // 7. Quiz System
+        const quizData = [
+            { q: "Website qismi bo'lmaganini toping:", o: ["Frontend", "Backend", "Hardware", "Database"], a: 2 },
+            { q: "HTTPS dagi 'S' harfi nimani anglatadi?", o: ["Speed", "Secure", "Server", "System"], a: 1 },
+            { q: "Ma'lumotlar bazasiga zararli so'rov yuborish nima deyiladi?", o: ["XSS", "SQL Injection", "CSRF", "Phishing"], a: 1 },
+            { q: "Foydalanuvchi browserida saqlanadigan ma'lumot nima?", o: ["Session", "Cookies", "RAM", "Cache"], a: 1 },
+            { q: "Xavfsizlikning eng muhim qoidasi:", o: ["Tez kod yozish", "Faqat CSS ishlatish", "Input Validation", "Hech narsa qilmaslik"], a: 2 }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function loadQuiz() {
+            const q = quizData[currentQuestion];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('quiz-progress').style.width = ((currentQuestion + 1) / quizData.length * 100) + "%";
+            document.getElementById('quiz-counter').innerText = `Savol: ${currentQuestion + 1}/${quizData.length}`;
+            
+            const optionsDiv = document.getElementById('options-list');
+            optionsDiv.innerHTML = '';
+            q.o.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(i, btn);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx, btn) {
+            const correct = quizData[currentQuestion].a;
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.disabled = true);
+
+            if(idx === correct) {
+                btn.classList.add('correct');
+                score += 20;
+                document.getElementById('quiz-score').innerText = `XP: ${score}`;
+            } else {
+                btn.classList.add('wrong');
+                btns[correct].classList.add('correct');
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                if(currentQuestion < quizData.length) {
+                    loadQuiz();
+                } else {
+                    showQuizResult();
+                }
+            }, 1500);
+        }
+
+        function showQuizResult() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <i class="fas fa-trophy" style="font-size: 4rem; color: var(--primary); margin-bottom: 20px;"></i>
+                    <h2>Quiz Yakunlandi!</h2>
+                    <p style="font-size: 1.5rem; margin: 20px 0;">Sizning natijangiz: <span style="color: var(--primary);">${score} XP</span></p>
+                    <button onclick="location.reload()" class="btn primary-btn">Qayta Topshirish</button>
+                </div>
+            `;
+        }
+
+        loadQuiz();
+    </script>
+</body>
+</html>

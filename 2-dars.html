@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 2: Networking Basics | DARKroot Academy</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ==================================================
+           CSS - STYLES
+           ================================================== */
+        :root {
+            --primary-color: #00ff41; /* Hacker Green */
+            --bg-color: #050505;
+            --card-bg: rgba(20, 20, 20, 0.7);
+            --glass-border: rgba(0, 255, 65, 0.2);
+            --text-color: #e0e0e0;
+            --neon-glow: 0 0 10px rgba(0, 255, 65, 0.5), 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        /* Matrix Background */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.15;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--primary-color); border-radius: 10px; }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            letter-spacing: 2px;
+        }
+
+        .logo span { color: var(--primary-color); text-shadow: var(--neon-glow); }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 14px;
+            text-transform: uppercase;
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .nav-links a:hover { color: var(--primary-color); text-shadow: var(--neon-glow); }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            background: radial-gradient(circle, rgba(0,255,65,0.05) 0%, transparent 70%);
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .hero h2 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .hero p {
+            max-width: 700px;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            opacity: 0.8;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            text-transform: uppercase;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.4s;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: var(--neon-glow);
+        }
+
+        .btn:hover {
+            background: var(--primary-color);
+            color: #000;
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.6);
+        }
+
+        /* Sections General */
+        section {
+            padding: 100px 10%;
+            min-height: 80vh;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            border-left: 5px solid var(--primary-color);
+            padding-left: 20px;
+            text-transform: uppercase;
+        }
+
+        /* Glassmorphism Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            padding: 40px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-color);
+            box-shadow: var(--neon-glow);
+        }
+
+        .card i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .card h3 { margin-bottom: 15px; font-size: 1.5rem; }
+        .card p { line-height: 1.6; opacity: 0.9; font-size: 0.95rem; }
+
+        /* Terminal Style */
+        .terminal {
+            background: #000;
+            border-radius: 10px;
+            border: 1px solid #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            padding: 20px;
+            font-family: 'Courier New', Courier, monospace;
+            min-height: 300px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .term-header {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #222;
+            padding-bottom: 10px;
+        }
+
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .term-body { color: var(--primary-color); }
+        .term-input-line { display: flex; gap: 10px; }
+        .term-input-line input {
+            background: transparent;
+            border: none;
+            color: var(--primary-color);
+            outline: none;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        /* Quiz */
+        .quiz-container {
+            max-width: 700px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .quiz-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .quiz-option:hover { background: rgba(0, 255, 65, 0.1); border-color: var(--primary-color); }
+
+        /* Roadmap */
+        .roadmap {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .road-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            border-left: 2px solid var(--primary-color);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .road-item.active { background: rgba(0, 255, 65, 0.05); border-left-width: 5px; }
+
+        footer {
+            padding: 50px;
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 100px;
+        }
+
+        .social-icons {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .social-icons a { color: var(--text-color); transition: 0.3s; }
+        .social-icons a:hover { color: var(--primary-color); }
+
+        /* Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: 1s all ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            nav { padding: 20px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+<script>
+(function () {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    function scrollTopHard() {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+    }
+    scrollTopHard();
+    document.addEventListener('DOMContentLoaded', scrollTopHard);
+    window.addEventListener('load', scrollTopHard);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) scrollTopHard(); });
+})();
+</script>
+
+    <!-- Matrix Rain Background -->
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo">DARK<span>root</span></div>
+        <ul class="nav-links">
+            <li><a href="#home">Asosiy</a></li>
+            <li><a href="#internet">Internet</a></li>
+            <li><a href="#ip">IP Manzil</a></li>
+            <li><a href="#dns">DNS</a></li>
+            <li><a href="#http">HTTP/S</a></li>
+            <li><a href="#terminal">Terminal</a></li>
+            <li><a href="#quiz">Test</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <h1 id="typing-text"></h1>
+        <h2>Internet va Networking asoslarini o‘rganamiz</h2>
+        <p>Bu darsda internet qanday ishlashi, IP address, DNS, HTTP, HTTPS va networking asoslarini real misollar bilan o‘rganamiz. Xavfsizlik dunyosiga qadam qo'ying!</p>
+        <a href="#internet" class="btn">Darsni Boshlash</a>
+    </section>
+
+    <!-- Section 1: Internet Qanday Ishlaydi -->
+    <section id="internet" class="reveal">
+        <h2 class="section-title">01. Internet qanday ishlaydi?</h2>
+        <div class="grid">
+            <div class="card">
+                <i class="fas fa-network-wired"></i>
+                <h3>Internet nima?</h3>
+                <p>Internet — bu butun dunyodagi kompyuterlarni bir-biriga bog'laydigan ulkan tarmoq. Bu xuddi dunyoni qamrab olgan "Raqamli Magistral"ga o'xshaydi.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-server"></i>
+                <h3>Server va Client</h3>
+                <p><b>Client:</b> Siz (brauzeringiz). <br><b>Server:</b> Sayt fayllari saqlanadigan quvvatli kompyuter. <br>Siz so'rov yuborasiz (Request), server javob qaytaradi (Response).</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-exchange-alt"></i>
+                <h3>Real Misol</h3>
+                <p>Siz "google.com" deb yozganingizda, brauzer serverdan ma'lumot so'raydi. Server esa sizga HTML/CSS fayllarni yuboradi va sayt ekranda paydo bo'ladi.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: IP Address -->
+    <section id="ip" class="reveal">
+        <h2 class="section-title">02. IP Manzil (Internet Protocol)</h2>
+        <div class="card" style="margin-bottom: 30px;">
+            <h3>IP Address nima?</h3>
+            <p>IP manzil — bu har bir qurilmaning internetdagi o'ziga xos "Uy Manzili". Usiz ma'lumotlar qayerga borishini bilmas edi.</p>
+        </div>
+        <div class="grid">
+            <div class="card">
+                <h4>Public vs Private</h4>
+                <p><b>Public:</b> Butun dunyoga ko'rinadigan manzilingiz. <br><b>Private:</b> Uy ichidagi WiFi tarmog'idagi ichki manzil (masalan: 192.168.1.5).</p>
+            </div>
+            <div class="card">
+                <h4>IPv4 vs IPv6</h4>
+                <p><b>IPv4:</b> Eski format (192.168.1.1). Joy tugayotgani uchun yaratilgan. <br><b>IPv6:</b> Yangi, juda uzun format (2001:0db8:85a3...).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: DNS -->
+    <section id="dns" class="reveal">
+        <h2 class="section-title">03. DNS (Domain Name System)</h2>
+        <div class="grid">
+            <div style="grid-column: span 2;" class="card">
+                <h3>DNS — Bu Internetning "Telefon Kitobchasi"</h3>
+                <p>Kompyuterlar "google.com" degan so'zni tushunmaydi, ular faqat sonlarni (142.250.190.46) tushunadi. DNS siz yozgan nomni IP manzilga aylantirib beradi.</p>
+                <div style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.3); border-left: 3px solid var(--primary-color);">
+                    <b>Jarayon:</b> Sayt nomi -> DNS Server -> IP Address -> Sayt ochilishi.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: HTTP vs HTTPS -->
+    <section id="http" class="reveal">
+        <h2 class="section-title">04. HTTP va HTTPS Farqi</h2>
+        <div class="grid">
+            <div class="card" style="border-color: #ff5f56;">
+                <i class="fas fa-unlock" style="color: #ff5f56;"></i>
+                <h3>HTTP</h3>
+                <p>Ma'lumotlar ochiq matn ko'rinishida yuboriladi. Hackerlar parolingizni yo'lda oson o'g'irlashi mumkin.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-lock"></i>
+                <h3>HTTPS (Secure)</h3>
+                <p>Ma'lumotlar SSL/TLS orqali shifrlanadi. Hacker ma'lumotni tutib olsa ham, hech narsani tushunolmaydi.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 7: Terminal -->
+    <section id="terminal" class="reveal">
+        <h2 class="section-title">05. Interaktiv Hacker Terminal</h2>
+        <div class="terminal">
+            <div class="term-header">
+                <div class="dot dot-red"></div>
+                <div class="dot dot-yellow"></div>
+                <div class="dot dot-green"></div>
+                <span style="color: #666; font-size: 12px; margin-left: 10px;">bash — darkroot@hacking-lab</span>
+            </div>
+            <div class="term-body" id="terminal-content">
+                <div>Xush kelibsiz, Student! Buyruqni kiriting (Masalan: help)</div>
+                <div class="term-input-line">
+                    <span>darkroot#</span>
+                    <input type="text" id="terminal-input" autocomplete="off">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 8: Quiz -->
+    <section id="quiz" class="reveal">
+        <h2 class="section-title">06. Bilimingizni sinang (Mini Quiz)</h2>
+        <div class="quiz-container card" id="quiz-box">
+            <h3 id="question">Savol yuklanmoqda...</h3>
+            <div id="options">
+                <!-- Options go here -->
+            </div>
+            <p id="quiz-result" style="margin-top: 20px; font-weight: bold;"></p>
+        </div>
+    </section>
+
+    <!-- Section 9: Roadmap -->
+    <section id="roadmap" class="reveal">
+        <h2 class="section-title">Cyber Security Roadmap</h2>
+        <div class="roadmap">
+            <div class="road-item">Day 1: Cyber Security Asoslari (Tugadi)</div>
+            <div class="road-item active">Day 2: Networking Basics (Hozirgi)</div>
+            <div class="road-item">Day 3: Linux buyruqlari</div>
+            <div class="road-item">Day 4: Python For Hackers</div>
+            <div class="road-item">Day 5: Web Vulnerabilities (OWASP Top 10)</div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="logo" style="margin-bottom: 20px;">DARK<span>root</span> Academy</div>
+        <div class="social-icons">
+            <a href="#"><i class="fab fa-telegram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+        </div>
+        <p>&copy; 2026 DARKroot Academy. Barcha huquqlar himoyalangan.</p>
+    </footer>
+
+    <!-- ==================================================
+         JAVASCRIPT
+         ================================================== -->
+    <script>
+        // 1. Matrix Rain Animation
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz$@#%&*';
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00ff41';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 50);
+
+        // 2. Typing Effect for Hero
+        const typingText = document.getElementById('typing-text');
+        const text = "Cyber Security Course - Day 2";
+        let index = 0;
+
+        function type() {
+            if (index < text.length) {
+                typingText.innerHTML += text.charAt(index);
+                index++;
+                setTimeout(type, 100);
+            }
+        }
+        type();
+
+        // 3. Scroll Reveal Animation
+        window.addEventListener('scroll', reveal);
+        function reveal() {
+            let reveals = document.querySelectorAll('.reveal');
+            for (let i = 0; i < reveals.length; i++) {
+                let windowHeight = window.innerHeight;
+                let revealTop = reveals[i].getBoundingClientRect().top;
+                let revealPoint = 150;
+                if (revealTop < windowHeight - revealPoint) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        }
+
+        // 4. Interactive Terminal
+        const termInput = document.getElementById('terminal-input');
+        const termContent = document.getElementById('terminal-content');
+
+        termInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const cmd = this.value.toLowerCase().trim();
+                const newLine = document.createElement('div');
+                newLine.style.margin = "10px 0";
+                
+                let output = "";
+                if (cmd === 'help') {
+                    output = "Mavjud buyruqlar: help, ipconfig, ping, clear, whoami";
+                } else if (cmd === 'ipconfig') {
+                    output = "Ethernet adapter Local: <br> IPv4 Address . . . : 192.168.1.105 <br> Subnet Mask . . . : 255.255.255.0";
+                } else if (cmd === 'ping') {
+                    output = "Pinging 8.8.8.8 (Google DNS)... <br> Reply from 8.8.8.8: bytes=32 time=24ms TTL=118";
+                } else if (cmd === 'whoami') {
+                    output = "user: student_of_day2 <br> status: learning_hacker";
+                } else if (cmd === 'clear') {
+                    termContent.innerHTML = "";
+                    output = "Terminal tozalandi.";
+                } else {
+                    output = `Error: '${cmd}' buyrug'i topilmadi.`;
+                }
+
+                newLine.innerHTML = `<span>darkroot# ${cmd}</span><br><span style="color: #fff">${output}</span>`;
+                termContent.insertBefore(newLine, termContent.lastElementChild);
+                this.value = "";
+                termContent.scrollTop = termContent.scrollHeight;
+            }
+        });
+
+        // 5. Quiz Logic
+        const quizData = [
+            {
+                q: "Internetda qurilmaning manzilini nima aniqlaydi?",
+                options: ["DNS", "IP Address", "HTTP"],
+                correct: 1
+            },
+            {
+                q: "Qaysi protokol ma'lumotlarni shifrlangan holda uzatadi?",
+                options: ["HTTP", "FTP", "HTTPS"],
+                correct: 2
+            },
+            {
+                q: "DNS nima uchun kerak?",
+                options: ["Nomni IPga aylantirish", "Tezlikni oshirish", "Virusdan himoya"],
+                correct: 0
+            }
+        ];
+
+        let currentQuiz = 0;
+        function loadQuiz() {
+            const questionEl = document.getElementById('question');
+            const optionsEl = document.getElementById('options');
+            const currentData = quizData[currentQuiz];
+
+            questionEl.innerText = currentData.q;
+            optionsEl.innerHTML = "";
+
+            currentData.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.classList.add('quiz-option');
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx) {
+            const resultEl = document.getElementById('quiz-result');
+            if (idx === quizData[currentQuiz].correct) {
+                resultEl.style.color = "#00ff41";
+                resultEl.innerText = "To'g'ri!";
+                setTimeout(() => {
+                    currentQuiz++;
+                    if (currentQuiz < quizData.length) {
+                        loadQuiz();
+                        resultEl.innerText = "";
+                    } else {
+                        document.getElementById('quiz-box').innerHTML = "<h3>Tabriklaymiz! Barcha savollarga javob berdingiz!</h3>";
+                    }
+                }, 1000);
+            } else {
+                resultEl.style.color = "#ff5f56";
+                resultEl.innerText = "Xato, qaytadan urinib ko'ring.";
+            }
+        }
+        loadQuiz();
+
+    </script>
+</body>
+</html>

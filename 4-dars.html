@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARKroot Academy | Cyber Security Day 4</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* CSS STYLE - PREMIUM CYBERPUNK DESIGN */
+        :root {
+            --primary: #00ff41; /* Neon Green */
+            --primary-dark: #008f11;
+            --bg-dark: #050505;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(0, 255, 65, 0.2);
+            --text: #e0e0e0;
+            --accent: #00e5ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        code, pre, .terminal {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Scrollbar Customization */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        /* Matrix Background */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.12;
+        }
+
+        /* Utility Classes */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .neon-text { text-shadow: 0 0 10px var(--primary); color: var(--primary); }
+        .glass-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            transition: 0.4s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.1);
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        /* Navbar */
+        nav {
+            position: sticky;
+            top: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+            padding: 15px 0;
+        }
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-decoration: none;
+            color: #fff;
+        }
+        .logo span { color: var(--primary); }
+        .nav-links { display: flex; list-style: none; gap: 20px; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* Hero Section */
+        .hero {
+            height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+        .hero-content { max-width: 800px; }
+        .hero h1 { font-size: 4rem; margin-bottom: 10px; text-transform: uppercase; }
+        .hero h2 { font-size: 1.5rem; margin-bottom: 25px; opacity: 0.8; }
+        .hero p { font-size: 1.1rem; margin-bottom: 30px; }
+        
+        .btn {
+            padding: 12px 35px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            display: inline-block;
+            transition: 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+        .primary-btn { background: var(--primary); color: #000; box-shadow: 0 0 15px var(--primary); }
+        .primary-btn:hover { background: #fff; box-shadow: 0 0 25px #fff; }
+
+        /* Section Layout */
+        section { padding: 80px 0; }
+        .section-title {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 50px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        /* Interactive Code Block */
+        .code-block {
+            background: #0d0d0d;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #333;
+            margin: 20px 0;
+        }
+        .code-header {
+            background: #1a1a1a;
+            padding: 10px 15px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .r { background: #ff5f56; } .y { background: #ffbd2e; } .g { background: #27c93f; }
+        .code-body { padding: 20px; color: #f8f8f2; font-size: 14px; overflow-x: auto; }
+        
+        .keyword { color: #ff79c6; }
+        .function { color: #50fa7b; }
+        .string { color: #f1fa8c; }
+        .comment { color: #6272a4; }
+        .number { color: #bd93f9; }
+
+        /* Quiz Styles */
+        #quiz-card { max-width: 700px; margin: 0 auto; }
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .option-btn:hover { background: rgba(0, 255, 65, 0.1); border-color: var(--primary); }
+        .correct { background: rgba(39, 201, 63, 0.3) !important; border-color: #27c93f !important; }
+        .wrong { background: rgba(255, 95, 86, 0.3) !important; border-color: #ff5f56 !important; }
+
+        /* Timeline Roadmap */
+        .timeline { border-left: 2px solid var(--primary); padding-left: 30px; margin-left: 20px; }
+        .timeline-item { position: relative; margin-bottom: 40px; }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -41px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-dark);
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+        }
+
+        /* Footer */
+        footer { padding: 50px 0; border-top: 1px solid var(--glass-border); text-align: center; }
+        .social-icons a { color: #fff; font-size: 1.5rem; margin: 0 15px; transition: 0.3s; }
+        .social-icons a:hover { color: var(--primary); transform: scale(1.2); }
+
+        /* Animation */
+        .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s all ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+<script>
+(function () {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    function scrollTopHard() {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+    }
+    scrollTopHard();
+    document.addEventListener('DOMContentLoaded', scrollTopHard);
+    window.addEventListener('load', scrollTopHard);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) scrollTopHard(); });
+})();
+</script>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="terminal">
+            <p id="loader-text">> Initializing system...</p>
+        </div>
+    </div>
+
+    <!-- Matrix Background -->
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="container">
+            <a href="#" class="logo">DARK<span>root</span> ACADEMY</a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#intro">Python</a></li>
+                <li><a href="#variables">Variables</a></li>
+                <li><a href="#functions">Functions</a></li>
+                <li><a href="#automation">Security</a></li>
+                <li><a href="#quiz">Quiz</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero" id="home">
+        <div class="hero-content">
+            <h1 class="neon-text">Day 4</h1>
+            <h2 id="typing-title">Python va Cyber Security</h2>
+            <p>Ushbu darsda biz Python dasturlash tilini "Zero" dan boshlab, xavfsizlik va avtomatlashtirish uchun zarur bo'lgan barcha tushunchalarni o'rganamiz.</p>
+            <div class="hero-btns">
+                <a href="#intro" class="btn primary-btn">Darsni Boshlash</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- Section 1: Intro -->
+        <section id="intro" class="reveal">
+            <h2 class="section-title">Python Nima?</h2>
+            <div class="grid">
+                <div class="glass-card">
+                    <i class="fab fa-python fa-3x neon-text" style="margin-bottom: 15px;"></i>
+                    <h3>Nega Python?</h3>
+                    <p>Python - juda sodda, o'qishga oson va kuchli til. Cyber security mutaxassislari uchun u "Shveytsariya pichog'i" kabi universal vositadir.</p>
+                </div>
+                <div class="glass-card">
+                    <i class="fas fa-shield-halved fa-3x neon-text" style="margin-bottom: 15px;"></i>
+                    <h3>Cyber Securityda o'rni</h3>
+                    <p>Pentesting, exploit yozish, loglarni tahlil qilish va tarmoq skanerlarini yaratishda Pythonga teng keladigani yo'q.</p>
+                </div>
+                <div class="glass-card">
+                    <i class="fas fa-robot fa-3x neon-text" style="margin-bottom: 15px;"></i>
+                    <h3>Automation</h3>
+                    <p>Zerikarli va qaytariladigan ishlarni (masalan, minglab parollarni tekshirish) Python soniyalar ichida avtomatlashtiradi.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Setup -->
+        <section id="setup" class="reveal">
+            <h2 class="section-title">O'rnatish</h2>
+            <div class="glass-card">
+                <p>1. <b>Python:</b> <a href="https://python.org" style="color:var(--primary)">python.org</a> saytidan yuklab oling.</p>
+                <p>2. <b>VS Code:</b> Kod yozish uchun eng qulay muhit.</p>
+                <p>3. <b>Tekshirish:</b> Terminalga <code>python --version</code> deb yozing.</p>
+            </div>
+        </section>
+
+        <!-- Section 3: Variables -->
+        <section id="variables" class="reveal">
+            <h2 class="section-title">O'zgaruvchilar (Variables)</h2>
+            <p style="text-align: center; margin-bottom: 20px;">O'zgaruvchi - bu ma'lumotni saqlash uchun idish.</p>
+            <div class="grid">
+                <div class="glass-card">
+                    <h3>Ma'lumot turlari</h3>
+                    <ul>
+                        <li><b>String:</b> Matn (Masalan: "Admin")</li>
+                        <li><b>Integer:</b> Butun son (Masalan: 404)</li>
+                        <li><b>Boolean:</b> Mantiqiy (True/False)</li>
+                    </ul>
+                </div>
+                <div class="code-block">
+                    <div class="code-header">
+                        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+                    </div>
+                    <div class="code-body">
+                        <span class="comment"># O'zgaruvchilar yaratamiz</span><br>
+                        name = <span class="string">"Xaker"</span><br>
+                        target_ip = <span class="string">"192.168.1.1"</span><br>
+                        is_open = <span class="keyword">True</span><br>
+                        port = <span class="number">80</span><br><br>
+                        <span class="function">print</span>(f<span class="string">"{name} {target_ip}ni skanerlayapti..."</span>)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Conditions & Loops -->
+        <section id="loops" class="reveal">
+            <h2 class="section-title">Mantiq va Takrorlash</h2>
+            <div class="grid">
+                <div class="glass-card">
+                    <h3>If/Else (Shartlar)</h3>
+                    <div class="code-block">
+                        <div class="code-body">
+                            <span class="keyword">if</span> port == <span class="number">80</span>:<br>
+                            &nbsp;&nbsp;<span class="function">print</span>(<span class="string">"HTTP ochiq"</span>)<br>
+                            <span class="keyword">else</span>:<br>
+                            &nbsp;&nbsp;<span class="function">print</span>(<span class="string">"Yopiq"</span>)
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <h3>Loops (Sikllar)</h3>
+                    <div class="code-block">
+                        <div class="code-body">
+                            <span class="keyword">for</span> p <span class="keyword">in</span> <span class="function">range</span>(<span class="number">1, 1024</span>):<br>
+                            &nbsp;&nbsp;<span class="function">print</span>(f<span class="string">"Skanerlanmoqda: {p}"</span>)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Security Python -->
+        <section id="automation" class="reveal">
+            <h2 class="section-title">Security Automation</h2>
+            <div class="glass-card">
+                <h3>Real misol: Port Scanner (Sodda)</h3>
+                <p>Keling, Python orqali tarmoqdagi port ochiqligini tekshiradigan kichik skriptni ko'ramiz:</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+                        <span style="font-size: 12px; margin-left: 10px; opacity: 0.5;">scanner.py</span>
+                    </div>
+                    <div class="code-body">
+                        <span class="keyword">import</span> socket<br><br>
+                        <span class="keyword">def</span> <span class="function">scan</span>(ip, port):<br>
+                        &nbsp;&nbsp;s = socket.socket()<br>
+                        &nbsp;&nbsp;<span class="keyword">try</span>:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;s.connect((ip, port))<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="keyword">True</span><br>
+                        &nbsp;&nbsp;<span class="keyword">except</span>:<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="keyword">False</span><br><br>
+                        <span class="comment"># Ishlatib ko'ramiz</span><br>
+                        target = <span class="string">"google.com"</span><br>
+                        <span class="keyword">if</span> <span class="function">scan</span>(target, <span class="number">80</span>):<br>
+                        &nbsp;&nbsp;<span class="function">print</span>(<span class="string">"Port ochiq!"</span>)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Quiz -->
+        <section id="quiz" class="reveal">
+            <h2 class="section-title">Mini Quiz</h2>
+            <div id="quiz-card" class="glass-card">
+                <div id="quiz-content">
+                    <h3 id="question">Savol yuklanmoqda...</h3>
+                    <div id="options"></div>
+                </div>
+                <div id="result" style="display: none; text-align: center;">
+                    <h2 class="neon-text">Quiz Yakunlandi!</h2>
+                    <p id="score-text"></p>
+                    <button onclick="location.reload()" class="btn primary-btn" style="margin-top: 20px;">Qayta topshirish</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 7: Roadmap -->
+        <section id="roadmap" class="reveal">
+            <h2 class="section-title">Course Roadmap</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <h4 class="neon-text">Day 1: Introduction</h4>
+                    <p>Cyber security olamiga kirish.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4 class="neon-text">Day 2: Linux Basics</h4>
+                    <p>Terminal va Kali Linux asoslari.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4 class="neon-text">Day 3: Networking</h4>
+                    <p>TCP/IP, HTTP va Tarmoqlar.</p>
+                </div>
+                <div class="timeline-item" style="border: 1px solid var(--primary); padding: 10px; border-radius: 10px;">
+                    <h4 class="neon-text">Day 4: Python (Hozirgi dars)</h4>
+                    <p>Dasturlash va avtomatlashtirish.</p>
+                </div>
+                <div class="timeline-item">
+                    <h4>Day 5: Web Security</h4>
+                    <p>SQL Injection va XSS.</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <div class="container">
+            <h2 class="logo">DARK<span>root</span> ACADEMY</h2>
+            <p style="margin: 20px 0; opacity: 0.6;">Cyber Security bo'yicha professional ta'lim platformasi.</p>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-telegram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+            <p style="margin-top: 30px; font-size: 0.8rem; opacity: 0.4;">&copy; 2026 DARKroot. Barcha huquqlar himoyalangan.</p>
+        </div>
+    </footer>
+
+    <script>
+        /* JAVASCRIPT - INTERACTIVE LOGIC */
+
+        // 1. Matrix Animation
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()";
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const rainDrops = Array.from({ length: columns }).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#00ff41";
+            ctx.font = fontSize + "px monospace";
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 30);
+
+        // 2. Typing Effect for Hero
+        const title = document.getElementById('typing-title');
+        const text = "Python va Cyber Security Automation";
+        let idx = 0;
+
+        function typeEffect() {
+            if (idx < text.length) {
+                title.innerHTML += text.charAt(idx);
+                idx++;
+                setTimeout(typeEffect, 100);
+            }
+        }
+        window.onload = () => {
+            document.getElementById('loader').style.display = 'none';
+            typeEffect();
+        };
+
+        // 3. Scroll Reveal
+        window.addEventListener('scroll', () => {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(el => {
+                const windowHeight = window.innerHeight;
+                const revealTop = el.getBoundingClientRect().top;
+                if (revealTop < windowHeight - 100) {
+                    el.classList.add('active');
+                }
+            });
+        });
+
+        // 4. Quiz System
+        const quizData = [
+            {
+                q: "Pythonda butun sonlar qanday nomlanadi?",
+                o: ["Integer", "String", "Float", "Boolean"],
+                a: 0
+            },
+            {
+                q: "Qaysi kutubxona tarmoq bilan ishlash uchun ishlatiladi?",
+                o: ["os", "math", "socket", "random"],
+                a: 2
+            },
+            {
+                q: "Pythonda sikl yaratish uchun qaysi kalit so'z ishlatiladi?",
+                o: ["if", "for", "def", "import"],
+                a: 1
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function loadQuiz() {
+            const q = quizData[currentQ];
+            document.getElementById('question').innerText = q.q;
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = "";
+            
+            q.o.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.classList.add('option-btn');
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(index, btn);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(idx, btn) {
+            const correct = quizData[currentQ].a;
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.style.pointerEvents = 'none');
+
+            if (idx === correct) {
+                btn.classList.add('correct');
+                score++;
+            } else {
+                btn.classList.add('wrong');
+                btns[correct].classList.add('correct');
+            }
+
+            setTimeout(() => {
+                currentQ++;
+                if (currentQ < quizData.length) {
+                    loadQuiz();
+                } else {
+                    showResult();
+                }
+            }, 1500);
+        }
+
+        function showResult() {
+            document.getElementById('quiz-content').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('score-text').innerText = `Siz ${quizData.length} tadan ${score} ta to'g'ri topdingiz!`;
+        }
+
+        loadQuiz();
+    </script>
+</body>
+</html>
